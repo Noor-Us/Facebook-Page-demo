@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Social Feed — Demo (Not Facebook)</title>
+  <style>
+    /* Simple, clean demo styles to mimic a social feed layout */
+    :root{--bg:#f2f4f7;--card:#fff;--accent:#1877f2;--muted:#657786}
+    *{box-sizing:border-box}
+    body{font-family:Inter, system-ui, Arial, sans-serif;margin:0;background:var(--bg);color:#111}
+    .topbar{height:64px;background:#fff;border-bottom:1px solid #e6e9ee;display:flex;align-items:center;padding:0 16px;gap:12px;position:sticky;top:0;z-index:5}
+    .logo{height:38px;width:38px;border-radius:50%;background:linear-gradient(135deg,#ffd28a,#ffa3a3);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .search{flex:1;display:flex;align-items:center}
+    .search input{width:100%;padding:8px 12px;border-radius:22px;border:1px solid #e0e4ea}
+    .container{max-width:1150px;margin:20px auto;display:grid;grid-template-columns:260px 1fr 260px;gap:18px;padding:0 12px}
+    .card{background:var(--card);border-radius:10px;padding:14px;border:1px solid #e9edf2}
+    .sidebar .menu-item{display:flex;gap:12px;align-items:center;padding:8px 6px;border-radius:8px;margin-bottom:6px}
+    .compose{display:flex;gap:10px;align-items:center}
+    .compose input{flex:1;padding:10px;border-radius:20px;border:1px solid #e6e9ee}
+    .feed .post{margin-top:14px}
+    .post .post-header{display:flex;gap:10px;align-items:center}
+    .avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(90deg,#8fd3f4,#84fab0);display:inline-block}
+    .post .content{margin-top:10px}
+    .post .actions{display:flex;gap:8px;margin-top:10px}
+    .btn-like{background:#f2f6ff;border:1px solid #dbe9ff;padding:6px 10px;border-radius:8px;cursor:pointer}
+    .btn-like.active{background:#e7f0ff;color:var(--accent);border-color:#c8e0ff}
+    .stories{display:flex;gap:10px;overflow:auto;padding-bottom:6px}
+    .story{min-width:90px;height:120px;border-radius:10px;background:linear-gradient(180deg,#9be7ff,#b8e1c3);display:flex;align-items:end;padding:8px;color:#fff;font-weight:600}
+    .right .tip{font-size:13px;color:var(--muted)}
+    /* small screens */
+    @media (max-width:980px){
+      .container{grid-template-columns:1fr;}
+      .right,.sidebar{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">S</div>
+    <div style="font-weight:700">Affordable Logos by Noor</div>
+    <div class="search"><input placeholder="Search demo feed..." id="q"></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button id="newPostBtn">Create Post</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <aside class="sidebar">
+      <div class="card">
+        <div style="font-weight:700;margin-bottom:8px">Menu</div>
+        <div class="menu-item">🏠 Home</div>
+        <div class="menu-item">📣 Ads Manager</div>
+        <div class="menu-item">📁 Meta Business Suite</div>
+        <div class="menu-item">⚙️ Settings</div>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:700;margin-bottom:8px">Suggested</div>
+        <div class="menu-item">✨ Meta AI</div>
+        <div class="menu-item">🎬 Video</div>
+      </div>
+    </aside>
+
+    <section class="feed">
+      <div class="card compose">
+        <div class="avatar"></div>
+        <input id="composeInput" placeholder="What's on your mind, Affordable Logos by Noor ?" />
+        <button id="postNow">Post</button>
+      </div>
+
+      <div class="card" style="margin-top:12px">
+        <div style="font-weight:700">Stories</div>
+        <div class="stories" id="stories">
+          <div class="story">My Story</div>
+          <div class="story">Summer</div>
+          <div class="story">Designs</div>
+          <div class="story">Offers</div>
+        </div>
+      </div>
+
+      <div id="postsArea">
+        <!-- Dynamic posts will appear here -->
+      </div>
+    </section>
+
+    <aside class="right">
+      <div class="card">
+        <div style="font-weight:700">Tips for your Page</div>
+        <div class="tip">Recommended post — boost to reach more people (demo only).</div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Simple modal for creating a post (also used by top post button) -->
+  <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);align-items:center;justify-content:center">
+    <div style="background:#fff;border-radius:10px;padding:18px;max-width:560px;width:92%">
+      <h3>Create post</h3>
+      <textarea id="modalText" style="width:100%;height:120px;padding:8px;border-radius:8px;border:1px solid #e6e9ee"></textarea>
+      <div style="text-align:right;margin-top:8px">
+        <button id="modalCancel">Cancel</button>
+        <button id="modalPost">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Demo data and simple interactions (no real backend).
+    const postsArea = document.getElementById('postsArea');
+    const samplePosts = [
+      {id:1,author:'ARY News',text:'NCCIA asks PTI founder if CIA, RAW or Mossad control his social media...',likes:12,comments:3,time:'39m'},
+      {id:2,author:'Affordable Logos by Noor',text:'Bhai agay h dhmakedar offer apko y milne ja rha h 900 ki... (demo)',likes:4,comments:1,time:'24 Aug'}
+    ];
+
+    function renderPosts(){
+      postsArea.innerHTML='';
+      samplePosts.slice().reverse().forEach(p=>{
+        const el=document.createElement('div');
+        el.className='card post';
+        el.innerHTML=`
+          <div class=\"post-header\">\n            <div class=\"avatar\"></div>\n            <div>\n              <div style=\"font-weight:700\">${escapeHtml(p.author)}</div>\n              <div style=\"font-size:13px;color:var(--muted)\">${p.time}</div>\n            </div>\n          </div>\n          <div class=\"content\">${escapeHtml(p.text)}</div>\n          <div class=\"actions\">\n            <button class=\"btn-like\" data-id=\"${p.id}\">Like (${p.likes})</button>\n            <button class=\"btn-comment\">Comment (${p.comments})</button>\n          </div>`;
+        postsArea.appendChild(el);
+      });
+
+      // add event listeners after render
+      document.querySelectorAll('.btn-like').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+          const id = Number(btn.dataset.id);
+          const post = samplePosts.find(x=>x.id===id);
+          if(!post) return;
+          // simple toggle: mark active if not active
+          if(btn.classList.contains('active')){ post.likes -=1; btn.classList.remove('active'); }
+          else{ post.likes+=1; btn.classList.add('active'); }
+          renderPosts();
+        });
+      });
+    }
+
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    renderPosts();
+
+    // compose actions
+    document.getElementById('postNow').addEventListener('click',()=>{
+      const txt = document.getElementById('composeInput').value.trim();
+      if(!txt) return alert('Write something first (demo)');
+      const id = Math.max(...samplePosts.map(p=>p.id))+1;
+      samplePosts.push({id,author:'You',text:txt,likes:0,comments:0,time:'Just now'});
+      document.getElementById('composeInput').value='';
+      renderPosts();
+    });
+
+    // modal
+    const modal = document.getElementById('modal');
+    document.getElementById('newPostBtn').addEventListener('click',()=>{ modal.style.display='flex'; document.getElementById('modalText').value=''; });
+    document.getElementById('modalCancel').addEventListener('click',()=>{ modal.style.display='none'; });
+    document.getElementById('modalPost').addEventListener('click',()=>{
+      const t=document.getElementById('modalText').value.trim(); if(!t) return alert('Type something');
+      const id = Math.max(...samplePosts.map(p=>p.id))+1;
+      samplePosts.push({id,author:'You',text:t,likes:0,comments:0,time:'Just now'});
+      modal.style.display='none'; renderPosts();
+    });
+
+    // search demo
+    document.getElementById('q').addEventListener('input',e=>{
+      const q=e.target.value.toLowerCase();
+      samplePosts.forEach(p=> p.hidden = !(p.text.toLowerCase().includes(q) || p.author.toLowerCase().includes(q)) );
+      // rerender with filter
+      const visible = samplePosts.filter(p=>!p.hidden);
+      postsArea.innerHTML='';
+      visible.slice().reverse().forEach(p=>{
+        const el=document.createElement('div'); el.className='card post'; el.innerHTML=`<div class=\\"post-header\\">\\n            <div class=\\"avatar\\"></div>\\n            <div>\\n              <div style=\\"font-weight:700\\">${escapeHtml(p.author)}</div>\\n              <div style=\\"font-size:13px;color:var(--muted)\\">${p.time}</div>\\n            </div>\\n          </div>\\n          <div class=\\"content\\">${escapeHtml(p.text)}</div>\\n          <div class=\\"actions\\">\\n            <button class=\\"btn-like\\" data-id=\\"${p.id}\\">Like (${p.likes})</button>\\n            <button class=\\"btn-comment\\">Comment (${p.comments})</button>\\n          </div>`;
+        postsArea.appendChild(el);
+      });
+      document.querySelectorAll('.btn-like').forEach(btn=>{
+        btn.addEventListener('click',()=>{ const id=Number(btn.dataset.id); const post=samplePosts.find(x=>x.id===id); if(!post) return; post.likes+=1; renderPosts(); });
+      });
+    });
+  </script>
+</body>
+</html>
